@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: pip install -e ".[dev]"
+      - name: Unit tests
+        run: pytest -q
+      - name: Outage demo gate
+        run: |
+          python examples/demo.py --json out.json
+          python - <<'PY'
+          import json
+          r = json.load(open("out.json"))
+          assert r["answers"] == {"accepted": 20, "duplicate": 4, "rejected": 3}, r["answers"]
+          assert r["delivered"] == 19 and r["dead"] == 1, r
+          assert r["rejected_by_reason"] == {"mismatch": 2, "stale": 1}, r
+          assert r["duplicate_deliveries_seen_by_orders"] == 0, r
+          print("demo gate passed")
+          PY
+      - name: CLI smoke test
+        run: |
+          echo '{"id":"evt_1"}' > body.json
+          webhook-relay sign --secret "$(python -c 'print("x"*32)')" --body-file body.json --timestamp 1800000000 | grep -E '^t=1800000000,v1=[0-9a-f]{64}$'
