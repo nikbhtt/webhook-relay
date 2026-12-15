@@ -1,0 +1,22 @@
+{
+  "admin_token": "env:RELAY_ADMIN_TOKEN",
+  "db_path": "relay.db",
+  "max_body_bytes": 262144,
+  "backoff_base": 5,
+  "backoff_cap": 3600,
+  "timeout": 10,
+  "sources": {
+    "payments": {
+      "secrets": ["env:PAYMENTS_SECRET_NEW", "env:PAYMENTS_SECRET_OLD"],
+      "target": "http://127.0.0.1:9000/internal/payment-events",
+      "tolerance": 300,
+      "max_attempts": 10
+    },
+    "crm": {
+      "secrets": ["env:CRM_WEBHOOK_SECRET"],
+      "target": "http://127.0.0.1:9000/internal/crm-events",
+      "event_id_header": "X-Event-Id",
+      "max_attempts": 6
+    }
+  }
+}

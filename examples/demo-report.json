@@ -1,0 +1,23 @@
+{
+  "requests": 27,
+  "answers": {
+    "accepted": 20,
+    "duplicate": 4,
+    "rejected": 3
+  },
+  "stored_events": 20,
+  "delivered": 19,
+  "dead": 1,
+  "dead_events": [
+    {
+      "event_id": "evt_013",
+      "last_error": "HTTP 422 (permanent)"
+    }
+  ],
+  "rejected_by_reason": {
+    "mismatch": 2,
+    "stale": 1
+  },
+  "duplicate_deliveries_seen_by_orders": 0,
+  "minutes_until_queue_drained": 14.4
+}
